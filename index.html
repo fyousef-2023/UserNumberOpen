@@ -171,14 +171,13 @@ footer b{color:var(--ink);font-family:var(--f-ui)}
             </section>
 
             <section class="conv">
-              <div class="conv-h" id="convH">اختر تذكرة</div>
+              <div class="conv-h" id="convH">اختر جلسة</div>
               <div class="conv-body" id="convBody"><div class="ghost r"></div><div class="ghost r" style="width:45%;align-self:center"></div></div>
             </section>
 
             <aside class="side">
               <div class="wcard">
                 <h4>CONTACT ATTRIBUTES</h4>
-                <div class="kv mono">owner: fatma.elgammal@rewaa.com</div>
                 <div class="kv mono">zohold: 4412475000262100223</div>
               </div>
               <div class="wcard">
@@ -276,7 +275,7 @@ function setFocus(el){if(focused)focused.classList.remove('focus');focused=el;if
 function render(){
   $('t768418').classList.toggle('on',st.opened);
   if(!st.opened){
-    $('convH').textContent='اختر تذكرة';
+    $('convH').textContent='اختر جلسة';
     $('convBody').innerHTML='<div class="ghost r"></div><div class="ghost r" style="width:45%;align-self:center"></div>';
   }else{
     $('convH').innerHTML='#768418 <span class="chips"><span>PHONE</span></span>';
@@ -319,8 +318,8 @@ async function click(x,y){cur.classList.add('clk');const rp=document.createEleme
   await sleep(200,curGen);cur.classList.remove('clk');await sleep(180,curGen);}
 
 const steps=[
- {t:'فتح تذكرة العميل غير المرتبطة',
-  d:'عند فتح تذكرة اتصال العميل رقم 768418، تظهر بيانات التواصل باسم Anonymous مع علامة First session، وهو ما يدل على عدم وجود حساب مرتبط بالرقم في CRM.',
+ {t:'فتح جلسة العميل غير المرتبطة',
+  d:'عند فتح جلسة اتصال العميل رقم 768418، تظهر بيانات التواصل باسم Anonymous مع علامة First session، وهو ما يدل على عدم وجود حساب مرتبط بالرقم في CRM.',
   f:s=>{s.opened=true},
   a:async()=>{await move('t768418');await click();st.opened=true;render();await sleep(900,curGen);}},
  {t:'التحقق من أداة ربط حساب CRM',
