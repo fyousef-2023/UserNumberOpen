@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ربط رقم غير مسجّل بحساب العميل في CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: header → animated mock (GIF-style, auto-plays) beside a clickable step list → rules → signature */
+:root{
+  --bg:#F5F9F9; --surface:#FFFFFF; --ink:#1B2A2A; --muted:#4F615F; --line:#D5E3E2;
+  --accent:#00A4A6; --accent-ink:#FFFFFF; --soft:#DDF3F3; --warn:#8A540A; --warn-soft:#FAEEDA; --purple:#653165; --purple-soft:#EFE5EF;
+  --f-display:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --f-ui:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1616; --surface:#162121; --ink:#E4EFEE; --muted:#9FB3B1; --line:#2A3B3A;
+  --accent:#2CC4C6; --accent-ink:#0A2526; --soft:#123232; --warn:#EDB566; --warn-soft:#33260F; --purple:#B58BB5; --purple-soft:#2A1A2A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1616; --surface:#162121; --ink:#E4EFEE; --muted:#9FB3B1; --line:#2A3B3A;
+  --accent:#2CC4C6; --accent-ink:#0A2526; --soft:#123232; --warn:#EDB566; --warn-soft:#33260F; --purple:#B58BB5; --purple-soft:#2A1A2A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+.page{display:grid;gap:22px;padding-block:22px 40px}
+.hero{background:var(--purple);color:#fff;border-bottom:4px solid var(--accent);padding-block:28px 24px;margin-bottom:0}
+.hero .eyebrow{font-size:12px;letter-spacing:.06em;opacity:.85;margin-bottom:6px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(1.5rem,3.4vw,2.2rem);margin:0;line-height:1.3;text-wrap:balance}
+.hero h1{color:#fff}
+.sub{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.hero .sub{color:rgba(255,255,255,.92)}
+footer .wrap{padding-block:14px 26px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.player{min-width:0;display:grid;gap:10px}
+.stage-wrap{position:relative;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 40px -22px rgba(10,40,30,.45)}
+.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctrls button{font:500 13px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.ctrls button:hover{border-color:var(--accent)}
+.ctrls button:focus-visible,.steps li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrls #play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:92px}
+.segs{flex:1;display:flex;gap:4px;min-width:140px}
+.segs i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.segs i.done{background:var(--accent);opacity:.45}
+.segs i.on{background:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-ui);background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.steps li:hover{background:var(--surface)}
+.steps li.on{background:var(--surface);border-color:var(--accent)}
+.steps li.on::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.steps b{font-family:var(--f-display);font-weight:500;font-size:15px;display:block;line-height:1.5}
+.steps p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;margin-top:5px;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.rules h2{font-family:var(--f-display);font-size:1.15rem;margin:0 0 10px}
+.rules ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rules li{padding-inline-start:14px;border-inline-start:3px solid var(--accent);font-size:14px}
+.rules li.w{border-color:var(--warn)}
+.rules li b{display:block;font-family:var(--f-display);font-weight:500}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer b{color:var(--ink);font-family:var(--f-ui)}
+
+/* ---------- mock platform (fixed light look, like a screen recording) ---------- */
+.stage{position:absolute;top:0;left:0;width:800px;height:480px;transform-origin:0 0;background:#eef0f3;font-family:var(--f-ui);font-size:11px;color:#1d2330;overflow:hidden}
+.chrome{height:30px;background:#dfe3e8;display:flex;align-items:center;gap:8px;padding:0 10px}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#c3c9d1}
+.url{flex:1;background:#fff;border-radius:6px;height:19px;display:flex;align-items:center;padding:0 10px;color:#5b6475;font-size:10.5px}
+.app{display:flex;height:450px}
+.rail{width:42px;background:#fff;border-right:1px solid #e3e6ea;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}
+.rail i{width:18px;height:18px;border-radius:5px;background:#e7eaee}.rail i:first-child{background:#1d2330}
+.rail .av{margin-top:auto;width:22px;height:22px;border-radius:50%;background:#00A4A6;color:#fff;display:inline-grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+.list{width:168px;background:#f7f8fa;border-right:1px solid #e3e6ea;padding:8px;display:flex;flex-direction:column;gap:6px}
+.list-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
+.list-h b{font-size:12px;flex:1}
+.cnt{background:#fff;border:1px solid #e3e6ea;border-radius:5px;padding:0 6px;color:#8a93a3}
+.item{background:#fff;border:1px solid #e8ebef;border-radius:9px;padding:7px 9px;display:grid;gap:2px}
+.item .id{color:#8a93a3;font-size:9.5px;display:flex;justify-content:space-between}
+.item b{font-size:11px}
+.item .pv{color:#6b7385;font-size:10px;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-body)}
+.chips{display:flex;gap:4px}.chips span{font-size:8.5px;background:#eef1f5;border-radius:4px;padding:0 5px;color:#566}
+.chips .wa{background:#E1F5F5;color:#00A4A6;font-weight:700}
+.item.on{border-color:#00A4A6;box-shadow:0 0 0 2px #CDEFEF}
+.conv{flex:1;min-width:0;display:flex;flex-direction:column;background:#fbfbfc}
+.conv-h{height:40px;border-bottom:1px solid #e8ebef;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:700}
+.conv-h .chips{margin-left:auto}
+.conv-body{flex:1;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.ghost{height:16px;border-radius:8px;background:#eef0f3}
+.ghost.r{width:70%;align-self:center}
+.contactcard{display:flex;align-items:center;gap:10px;padding:14px;direction:rtl;text-align:right;animation:pop .35s ease}
+.avatar2{width:40px;height:40px;border-radius:50%;background:#e7eaee;color:#8a93a3;display:grid;place-items:center;font-size:16px;flex:none}
+.phoneline{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;font-size:11px;color:#1d2330;margin-top:4px}
+@keyframes pop{from{transform:translateY(6px) scale(.97);opacity:.2}to{transform:none;opacity:1}}
+
+.side{width:268px;background:#f7f8fa;border-right:1px solid #e3e6ea;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.wcard{background:#fff;border:1px solid #e8ebef;border-radius:9px;padding:8px 10px;display:grid;gap:5px}
+.wcard h4{margin:0;font-size:10.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.kv{font-size:10px;color:#6b7385}
+.kv.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;font-size:9px;color:#4a5568}
+.linkchips{display:grid;gap:4px}
+.chip{background:#F2FAFA;border:1px solid #CDEFEF;border-radius:7px;padding:4px 8px;font-size:10px;direction:rtl;text-align:right;display:flex;justify-content:space-between;align-items:center;gap:6px;animation:pop .35s ease}
+.chip .n{background:#00A4A6;color:#fff;border-radius:50%;width:15px;height:15px;font-size:8px;display:inline-grid;place-items:center;flex:none}
+.linkrow{cursor:default;font-size:10.5px;color:#00A4A6;font-weight:700;display:flex;align-items:center;gap:4px;padding:3px 1px}
+.linkbox{display:grid;gap:6px;border-top:1px dashed #e8ebef;padding-top:6px}
+.srow{display:flex;gap:6px}
+.urlfld{flex:1;border:1px solid #e1e5ea;border-radius:7px;height:24px;padding:0 8px;font-size:9px;direction:ltr;text-align:left;color:#1d2330;background:#fff;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:box-shadow .2s,border-color .2s}
+.urlfld.ph{color:#a0a7b4}
+.rescard{border:1px solid #e8ebef;border-radius:8px;padding:7px 9px;display:grid;gap:4px;background:#fbfbfc;animation:pop .35s ease}
+.rc-top{display:flex;justify-content:space-between;align-items:center;direction:rtl;text-align:right}
+.pill{background:#E1F5F5;color:#00A4A6;border-radius:999px;font-size:8.5px;font-weight:700;padding:1px 8px}
+.rc-phone{font-size:10px;color:#6b7385;direction:ltr;text-align:left}
+.linkbtn{margin-top:2px;background:#1f8a4c;color:#fff;border:0;border-radius:7px;padding:5px 10px;font:700 10px var(--f-ui);display:flex;align-items:center;gap:4px;justify-content:center;width:fit-content;transition:box-shadow .2s}
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:2px}
+.foot span{color:#6b7385}
+.primary{background:#1d2330;color:#fff;border:0;border-radius:8px;padding:6px 14px;font:700 10.5px var(--f-ui);transition:box-shadow .2s}
+.primary.green{background:#1f8a4c}
+.banner{margin-top:4px;background:#E8F6FF;border:1px solid #BFE3FF;border-radius:9px;padding:8px 10px;display:grid;gap:6px;animation:pop .35s ease}
+.banner-t{font-weight:700;font-size:10px;color:#1d2330;direction:ltr;text-align:left}
+.acctrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e3e6ea;border-radius:7px;padding:5px 8px;font-size:9.5px}
+.acctrow b{direction:rtl;text-align:right;font-family:var(--f-body);font-size:10px}
+.acctrow .right{display:flex;align-items:center;gap:5px;direction:ltr}
+.acctrow .status{background:#E7F7EE;color:#1f8a4c;border-radius:4px;padding:1px 5px;font-size:8px;font-weight:700}
+.srow2{display:flex;gap:6px;margin-top:2px}
+.srow2 input{flex:1;border:1px solid #e1e5ea;border-radius:7px;height:22px;padding:0 7px;font-size:9px;color:#a0a7b4;background:#f7f8fa}
+.srow2 button{border:1px solid #e1e5ea;background:#f7f8fa;color:#a0a7b4;border-radius:7px;font-size:9px;padding:0 8px;height:22px}
+
+.overlay{position:absolute;inset:30px 0 0 0;background:rgba(25,30,40,.38);display:grid;place-items:center;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.modal{width:300px;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:grid;gap:8px}
+.modal h3{margin:0;font-size:13px;direction:rtl;text-align:right}
+.modal .p{margin:0;color:#4a5568;font-size:11px;direction:rtl;text-align:right;line-height:1.7}
+
+.focus{box-shadow:0 0 0 3px rgba(0,164,166,.35);border-color:#00A4A6 !important}
+.cursor{position:absolute;top:0;left:0;width:20px;height:20px;z-index:20;transition:transform .7s cubic-bezier(.45,.05,.25,1);pointer-events:none;transform:translate(620px,300px)}
+.cursor svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:transform .15s}
+.cursor.clk svg{transform:scale(.8)}
+.ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #00A4A6;z-index:19;pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.caption{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(19,34,38,.92);color:#fff;border-radius:999px;padding:8px 18px 8px 8px;display:flex;align-items:center;gap:10px;direction:rtl;font-family:var(--f-display);font-size:16px;z-index:25;white-space:nowrap;max-width:94%}
+.caption .n{width:28px;height:28px;border-radius:50%;background:#2FC7C7;color:#0A2526;display:grid;place-items:center;font:700 14px var(--f-ui);flex:none}
+@media (prefers-reduced-motion:reduce){.cursor{transition-duration:.01s}.contactcard,.rescard,.chip,.banner,.overlay{animation:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap" dir="rtl">
+    <div class="eyebrow">CSM · رِواء · دليل الموظف</div>
+    <h1>ربط رقم غير مسجّل بحساب العميل في CRM</h1>
+    <p class="sub">يوضّح هذا الدليل خطوات ربط رقم هاتف العميل غير المسجّل في CRM بحساب العميل الصحيح داخل منصة Open CX، لتسهيل الوصول إلى بيانات العميل وتمكين الدعم الفني من خدمته. يُعرض الشرح تلقائياً، ويمكن الانتقال إلى أي خطوة بالضغط عليها.</p>
+  </div>
+</header>
+
+<div class="wrap page" dir="rtl">
+  <div class="main">
+    <div class="player">
+      <div class="stage-wrap" id="wrap">
+        <div class="stage" id="stage" dir="ltr">
+          <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">platform.open.cx/inbox?s=9514a8e4-cdc8-4391-ac07-877b4f06a5cc</div></div>
+          <div class="app">
+            <aside class="rail"><i></i><i></i><i></i><i></i><span class="av">ف</span></aside>
+
+            <section class="list">
+              <div class="list-h"><b>My Inbox</b><span class="cnt">2</span></div>
+              <div class="item" id="t768418"><div class="id"><span>#768418</span><span>now</span></div><b>Anonymous</b><div class="chips"><span>PHONE</span></div><div class="pv">مكالمة صوتية واردة</div></div>
+              <div class="item" id="t768446"><div class="id"><span>#768446</span><span>2m</span></div><b>Anonymous</b><div class="chips"><span class="wa">WhatsApp</span></div><div class="pv">نفس الرقم غير المرتبط</div></div>
+            </section>
+
+            <section class="conv">
+              <div class="conv-h" id="convH">اختر تذكرة</div>
+              <div class="conv-body" id="convBody"><div class="ghost r"></div><div class="ghost r" style="width:45%;align-self:center"></div></div>
+            </section>
+
+            <aside class="side">
+              <div class="wcard">
+                <h4>CONTACT ATTRIBUTES</h4>
+                <div class="kv mono">owner: fatma.elgammal@rewaa.com</div>
+                <div class="kv mono">zohold: 4412475000262100223</div>
+              </div>
+              <div class="wcard">
+                <h4>AI CALL</h4>
+                <div class="kv">No AI agent is linked to this session.</div>
+                <div class="kv">No recording available for this call</div>
+              </div>
+              <div class="wcard" id="wCrm">
+                <h4>ربط حساب CRM</h4>
+                <div class="kv" id="crmLabel">الشركات المرتبطة</div>
+                <div class="kv" id="crmEmpty">غير مرتبطة بأي شركة.</div>
+                <div class="linkchips" id="crmChips" hidden></div>
+                <div class="linkrow" id="crmToggle">ربط بشركة <span id="crmChevron">⌄</span></div>
+                <div class="linkbox" id="crmBox" hidden>
+                  <div class="srow">
+                    <div class="urlfld ph" id="urlFld">الصق رابط حساب العميل من Zoho CRM…</div>
+                    <button class="primary" id="searchBtn" tabindex="-1">بحث</button>
+                  </div>
+                  <div class="rescard" id="resCard" hidden>
+                    <div class="rc-top"><b id="rcName"></b><span class="pill">active</span></div>
+                    <div class="rc-phone" id="rcPhone"></div>
+                    <button class="linkbtn" id="linkBtn" tabindex="-1">🔗 ربط</button>
+                  </div>
+                </div>
+              </div>
+              <div class="wcard" id="wZoho">
+                <h4>ZOHO CRM</h4>
+                <div class="srow2"><input placeholder="Search accounts or cases..." disabled><button disabled>Find</button><button disabled>+</button></div>
+                <div class="banner" id="pickBanner" hidden>
+                  <div class="banner-t">This contact is linked to 2 accounts. Pick one:</div>
+                  <div class="acctrow"><b>مؤسسة نسيج الشمس للتجارة</b><span class="right"><span class="status">ACTIVE</span><span>+966505222994</span></span></div>
+                  <div class="acctrow"><b>مؤسسة نسيج هديه</b><span class="right"><span class="status">ACTIVE</span><span>+966505222994</span></span></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="overlay" id="overlay" hidden>
+            <div class="modal" id="modal">
+              <h3>ربط بالشركة</h3>
+              <p class="p">ربط جهة الاتصال بالشركة <b id="modalCompany"></b>؟</p>
+              <div class="foot"><span id="cancelBtn">إلغاء</span><button class="primary green" id="confirmBtn" tabindex="-1">ربط</button></div>
+            </div>
+          </div>
+
+          <div class="cursor" id="cursor"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2 L3 16 L7 12.5 L10 18.5 L12.6 17.3 L9.7 11.4 L15 11.4 Z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"></path></svg></div>
+          <div class="caption" id="caption"><span class="n" id="capN">1</span><span id="capT"></span></div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button id="prev" type="button" aria-label="الخطوة السابقة">السابق</button>
+        <button id="play" type="button">إيقاف مؤقت</button>
+        <button id="next" type="button" aria-label="الخطوة التالية">التالي</button>
+        <div class="segs" id="segs"></div>
+      </div>
+    </div>
+
+    <ol class="steps" id="steps"></ol>
+  </div>
+
+  <section class="rules">
+    <h2>ضوابط ربط الرقم</h2>
+    <ul>
+      <li class="w"><b>رابط حساب فعلي فقط</b>لا يُعتمد الربط إلا برابط صفحة حساب حقيقي من Zoho CRM؛ أي رابط أو نص آخر لا يُظهر نتيجة مطابقة.</li>
+      <li><b>دعم تعدد الحسابات</b>يبقى حقل «ربط بشركة» متاحاً بعد كل عملية ربط، ما يسمح بربط الرقم بأكثر من حساب عند الحاجة.</li>
+      <li><b>نافذة الاختيار التلقائية</b>عند ربط الرقم بحسابين أو أكثر، تعرض أداة ZOHO CRM قائمة لاختيار الحساب المناسب قبل متابعة الخدمة.</li>
+      <li><b>الهدف من الربط</b>تسهيل وصول الموظف نفسه وفريق الدعم الفني إلى حساب العميل الصحيح عند أي تواصل لاحق من الرقم نفسه.</li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap" dir="rtl" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <span>إعداد: قسم الجودة — فريق نجاح العملاء | رِواء | ديسمبر 2026</span>
+    <span>الأسماء والأرقام الواردة في العرض أمثلة توضيحية من الفيديو المرفق</span>
+  </div>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),wrap=$('wrap'),cur=$('cursor');
+let scale=1;
+function fit(){scale=wrap.clientWidth/800;stage.style.transform=`scale(${scale})`;wrap.style.height=(480*scale)+'px';}
+new ResizeObserver(fit).observe(wrap);fit();
+
+const COMP_A={name:'مؤسسة نسيج الشمس للتجارة',id:'4412475001358732754',phone:'+966505222994'};
+const COMP_B={name:'مؤسسة نسيج هديه',id:'4412475000262100223',phone:'+966505222994'};
+const urlFor=id=>`https://crm.zoho.com/crm/…/tab/Accounts/${id}?pfrom=gsearch`;
+
+const S0=()=>({opened:false,crmBox:false,url:'',searched:false,modalOpen:false,linkedCount:0,picker:false});
+let st=S0();
+let focused=null;
+function setFocus(el){if(focused)focused.classList.remove('focus');focused=el;if(el)el.classList.add('focus');}
+
+function render(){
+  $('t768418').classList.toggle('on',st.opened);
+  if(!st.opened){
+    $('convH').textContent='اختر تذكرة';
+    $('convBody').innerHTML='<div class="ghost r"></div><div class="ghost r" style="width:45%;align-self:center"></div>';
+  }else{
+    $('convH').innerHTML='#768418 <span class="chips"><span>PHONE</span></span>';
+    $('convBody').innerHTML='<div class="contactcard"><span class="avatar2">؟</span><div><b>Anonymous</b><div class="chips" style="margin-top:3px"><span class="wa">First session</span></div><div class="phoneline">966501045318</div></div></div>';
+  }
+  $('crmBox').hidden=!st.crmBox;
+  $('crmChevron').textContent=st.crmBox?'⌃':'⌄';
+  const uf=$('urlFld');
+  if(st.url){uf.textContent=st.url;uf.classList.remove('ph');}
+  else{uf.textContent='الصق رابط حساب العميل من Zoho CRM…';uf.classList.add('ph');}
+  const curComp=st.linkedCount===0?COMP_A:COMP_B;
+  $('resCard').hidden=!st.searched;
+  if(st.searched){$('rcName').textContent=curComp.name;$('rcPhone').textContent=curComp.phone;}
+  $('overlay').hidden=!st.modalOpen;
+  if(st.modalOpen)$('modalCompany').textContent=curComp.name;
+  $('crmEmpty').hidden=st.linkedCount>0;
+  $('crmChips').hidden=st.linkedCount===0;
+  const chipsHtml=[];
+  if(st.linkedCount>0)chipsHtml.push(`<div class="chip"><span class="n">1</span><span>${COMP_A.name}</span></div>`);
+  if(st.linkedCount>1)chipsHtml.push(`<div class="chip"><span class="n">2</span><span>${COMP_B.name}</span></div>`);
+  $('crmChips').innerHTML=chipsHtml.join('');
+  $('pickBanner').hidden=!st.picker;
+}
+
+async function sleep(ms,gen){let t=0;while(t<ms){await new Promise(r=>setTimeout(r,50));if(gen!==curGen)throw 0;if(!paused)t+=50;}}
+let curGen=0,paused=false,idx=0;
+async function move(id){const el=$(id);
+  const side=document.querySelector('.side');
+  if(side.contains(el)){
+    const er=el.getBoundingClientRect(),sr=side.getBoundingClientRect();
+    const top=(er.top-sr.top)/scale,bot=(er.bottom-sr.top)/scale,vis=side.clientHeight-8;
+    let d=0;if(top<4)d=top-4;else if(bot>vis)d=bot-vis+6;
+    if(d){side.scrollBy({top:d,behavior:'smooth'});await sleep(420,curGen);}
+  }
+  const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const x=(r.left-s.left+r.width*.5)/scale,y=(r.top-s.top+r.height*.55)/scale;
+  cur.style.transform=`translate(${x}px,${y}px)`;await sleep(650,curGen);setFocus(el);}
+async function click(x,y){cur.classList.add('clk');const rp=document.createElement('div');rp.className='ripple';
+  const m=cur.style.transform.match(/-?\d+\.?\d*/g);rp.style.left=m[0]+'px';rp.style.top=m[1]+'px';stage.appendChild(rp);setTimeout(()=>rp.remove(),600);
+  await sleep(200,curGen);cur.classList.remove('clk');await sleep(180,curGen);}
+
+const steps=[
+ {t:'فتح تذكرة العميل غير المرتبطة',
+  d:'عند فتح تذكرة اتصال العميل رقم 768418، تظهر بيانات التواصل باسم Anonymous مع علامة First session، وهو ما يدل على عدم وجود حساب مرتبط بالرقم في CRM.',
+  f:s=>{s.opened=true},
+  a:async()=>{await move('t768418');await click();st.opened=true;render();await sleep(900,curGen);}},
+ {t:'التحقق من أداة ربط حساب CRM',
+  d:'في الشريط الجانبي، تُظهر أداة «ربط حساب CRM» أن الرقم غير مرتبط بأي شركة، ولا تتوفر أي بيانات عميل في أداة ZOHO CRM المجاورة.',tag:'غير مرتبطة بأي شركة',w:1,
+  f:s=>{},
+  a:async()=>{await move('crmEmpty');await sleep(1400,curGen);}},
+ {t:'الضغط على «ربط بشركة»',
+  d:'يُضغط على «ربط بشركة» ضمن أداة ربط حساب CRM لإظهار حقل البحث عن الحساب.',
+  f:s=>{s.crmBox=true},
+  a:async()=>{await move('crmToggle');await click();st.crmBox=true;render();await sleep(500,curGen);}},
+ {t:'لصق رابط حساب العميل من Zoho CRM',
+  d:'يُفتح حساب العميل في Zoho CRM، ويُنسخ رابط صفحة الحساب، ثم يُلصق في حقل البحث.',tag:'رابط حساب فعلي من Zoho CRM فقط',w:1,
+  f:s=>{s.url=urlFor(COMP_A.id)},
+  a:async()=>{await move('urlFld');await click();const full=urlFor(COMP_A.id);for(let i=1;i<=full.length;i+=3){st.url=full.slice(0,i);render();await sleep(30,curGen);}st.url=full;render();await sleep(450,curGen);}},
+ {t:'الضغط على «بحث»',
+  d:'يُضغط على زر «بحث» فيظهر الحساب المطابق للرابط ببياناته: اسم الشركة، الحالة، ورقم الهاتف.',
+  f:s=>{s.searched=true},
+  a:async()=>{await move('searchBtn');await click();st.searched=true;render();await sleep(900,curGen);}},
+ {t:'الضغط على «ربط»',
+  d:'يُضغط على زر «ربط» بجانب بطاقة الحساب المطابق، فتُفتح نافذة تأكيد الربط.',
+  f:s=>{s.modalOpen=true},
+  a:async()=>{await move('linkBtn');await click();st.modalOpen=true;render();await sleep(600,curGen);}},
+ {t:'تأكيد الربط بالشركة',
+  d:'يُضغط على «ربط» داخل نافذة التأكيد، فتُغلق النافذة وتظهر رسالة «تم الربط»، ويظهر اسم الشركة مرقّماً ضمن «الشركات المرتبطة».',
+  f:s=>{s.modalOpen=false;s.linkedCount=1;s.crmBox=false;s.url='';s.searched=false},
+  a:async()=>{await move('confirmBtn');await click();setFocus(null);st.modalOpen=false;st.linkedCount=1;st.crmBox=false;st.url='';st.searched=false;render();await sleep(1100,curGen);}},
+ {t:'ربط أكثر من حساب وظهور نافذة الاختيار',
+  d:'بتكرار خطوات البحث والربط (3–7) يمكن ربط الرقم بأكثر من حساب عند الحاجة. وعند تعدد الحسابات المرتبطة، تعرض أداة ZOHO CRM تلقائياً قائمة لاختيار الحساب المطلوب.',tag:'يسهّل على الدعم الفني اختيار الحساب الصحيح عند خدمة العميل لاحقاً',
+  f:s=>{s.linkedCount=2;s.picker=true},
+  a:async()=>{st.linkedCount=2;render();await sleep(400,curGen);st.picker=true;render();await move('pickBanner');await sleep(2600,curGen);}}
+];
+
+const ol=$('steps'),segs=$('segs');
+steps.forEach((s,i)=>{const li=document.createElement('li');li.tabIndex=0;
+  li.innerHTML=`<div><b>${s.t}</b><p>${s.d}</p>${s.tag?`<span class="tag${s.w?' w':''}">${s.tag}</span>`:''}</div>`;
+  li.onclick=()=>run(i);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run(i)}};ol.appendChild(li);
+  segs.appendChild(document.createElement('i'));});
+
+function ui(){[...ol.children].forEach((li,i)=>li.classList.toggle('on',i===idx));
+  [...segs.children].forEach((g,i)=>{g.className=i<idx?'done':i===idx?'on':''});
+  $('capN').textContent=idx+1;$('capT').textContent=steps[idx].t;}
+
+async function run(n){
+  curGen++;const gen=curGen;idx=n;st=S0();for(let i=0;i<n;i++)steps[i].f(st);setFocus(null);
+  render();ui();
+  try{await sleep(300,gen);await steps[n].a();steps[n].f(st);render();await sleep(n===steps.length-1?2600:1300,gen);run((n+1)%steps.length);}catch(e){}
+}
+$('play').onclick=()=>{paused=!paused;$('play').textContent=paused?'تشغيل':'إيقاف مؤقت';};
+$('next').onclick=()=>run((idx+1)%steps.length);
+$('prev').onclick=()=>run((idx-1+steps.length)%steps.length);
+render();
+run(0);
+</script>
+</body>
+</html>
